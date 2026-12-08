@@ -55,9 +55,9 @@ class NewsEmitter<T = unknown[]> extends EventEmitter {
   emit(event: string, ...args: unknown[]) {
     if (
       (Array.isArray(this.options.filter) &&
-        this.options.filter.indexOf(event) === -1) ||
+        !this.options.filter.includes(event)) ||
       (Array.isArray(this.options.ignore) &&
-        this.options.ignore.indexOf(event) !== -1)
+        this.options.ignore.includes(event))
     ) {
       super.emit(event, ...args);
       return true;
