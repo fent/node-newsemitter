@@ -5,6 +5,7 @@ An event emitter that emits only new events. Because sometimes we don't care abo
 [![npm](https://img.shields.io/npm/v/newsemitter)](https://www.npmjs.com/package/newsemitter)
 [![Node.js CI](https://github.com/fent/node-newsemitter/actions/workflows/nodejs.yml/badge.svg)](https://github.com/fent/node-newsemitter/actions/workflows/nodejs.yml)
 [![codecov](https://codecov.io/gh/fent/node-newsemitter/branch/master/graph/badge.svg)](https://codecov.io/gh/fent/node-newsemitter)
+[![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/fent/node-newsemitter)
 
 # Usage
 
