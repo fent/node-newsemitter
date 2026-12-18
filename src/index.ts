@@ -8,6 +8,8 @@ class NewsEmitter<T = unknown[]> extends EventEmitter {
   static default = NewsEmitter;
   public history: Map<string, Set<string>>;
   public options: DefaultOptions<T>;
+  private _filter: Set<string> | null;
+  private _ignore: Set<string>;
 
   /**
    * Emits only new events.
@@ -47,18 +49,16 @@ class NewsEmitter<T = unknown[]> extends EventEmitter {
     if (typeof this.options.identifier !== 'function') {
       throw Error('options.identifier must be a function');
     }
+
+    this._filter = this.options.filter ? new Set(this.options.filter) : null;
+    this._ignore = new Set(this.options.ignore);
   }
 
   /**
    * Emits event, only if not already in history.
    */
   emit(event: string, ...args: unknown[]) {
-    if (
-      (Array.isArray(this.options.filter) &&
-        !this.options.filter.includes(event)) ||
-      (Array.isArray(this.options.ignore) &&
-        this.options.ignore.includes(event))
-    ) {
+    if ((this._filter && !this._filter.has(event)) || this._ignore.has(event)) {
       super.emit(event, ...args);
       return true;
     }
