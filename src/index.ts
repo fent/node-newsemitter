@@ -63,39 +63,37 @@ class NewsEmitter<T = unknown[]> extends EventEmitter {
       return true;
     }
 
-    const eventHistory = this.history.get(event) || new Set();
-    if (!this.history.has(event)) {
+    let eventHistory = this.history.get(event);
+    if (!eventHistory) {
+      eventHistory = new Set();
       this.history.set(event, eventHistory);
     }
     const key = this.options.identifier(args as unknown as T);
-    const found = eventHistory.has(key);
-
-    // Add event to history and truncate history.
-    if (!this.options.manageHistory) {
-      this._addHistory(eventHistory, key);
-    }
+    const found = this.options.manageHistory
+      ? eventHistory.has(key)
+      : this._addHistory(eventHistory, key);
 
     // See if this event is already in history.
     if (found) {
       return false;
-    } else {
-      // If not found in history, this is news.
-      super.emit(event, ...args);
-      return true;
     }
+    // If not found in history, this is news.
+    super.emit(event, ...args);
+    return true;
   }
 
   /**
-   * Adds one history item to an event's history.
+   * Adds one history item to an event's history and returns whether it existed.
    */
   _addHistory(eventHistory: Set<string>, key: string) {
     // Re-add event from history so it gets moved to the back.
-    eventHistory.delete(key);
+    const found = eventHistory.delete(key);
     eventHistory.add(key);
     if (eventHistory.size > this.options.maxHistory) {
-      // Remove the first item from history if size exteends `maxHistory`
+      // Remove the first item from history if size exceeds `maxHistory`
       eventHistory.delete(eventHistory.keys().next().value as string);
     }
+    return found;
   }
 
   /**
@@ -113,8 +111,9 @@ class NewsEmitter<T = unknown[]> extends EventEmitter {
    * Manual managing of event history.
    */
   addHistory(event: string, arr: T[]) {
-    const eventHistory = this.history.get(event) || new Set();
-    if (!this.history.has(event)) {
+    let eventHistory = this.history.get(event);
+    if (!eventHistory) {
+      eventHistory = new Set();
       this.history.set(event, eventHistory);
     }
 
